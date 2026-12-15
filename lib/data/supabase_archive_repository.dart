@@ -6,10 +6,7 @@ class SupabaseArchiveRepository {
   SupabaseClient get _client => Supabase.instance.client;
 
   Future<List<Announcement>> getAnnouncements() async {
-    final rows = await _client
-        .from('announcements')
-        .select()
-        .order('created_at', ascending: false);
+    final rows = await _client.from('announcements').select();
 
     return rows.map<Announcement>((row) {
       final data = Map<String, dynamic>.from(row);
