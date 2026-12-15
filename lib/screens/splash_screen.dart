@@ -1,4 +1,4 @@
-﻿import 'package:flutter/material.dart';
+import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/app_background.dart';
 import '../widgets/smooth_logo.dart';
@@ -20,7 +20,7 @@ class _SplashScreenState extends State<SplashScreen> {
   Future<void> _go() async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool('splash_seen', true);
-    await Future.delayed(const Duration(milliseconds: 1800));
+    await Future.delayed(const Duration(milliseconds: 2100));
     if (!mounted) return;
     Navigator.of(context).pushReplacementNamed('/home');
   }
@@ -34,66 +34,75 @@ class _SplashScreenState extends State<SplashScreen> {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                const SmoothLogo(size: 150),
-                const SizedBox(height: 28),
+                const SmoothLogo(size: 156),
+                const SizedBox(height: 30),
                 const Text(
-                  'SmoothCam\nArchive',
+                  'SmoothCam',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     color: Colors.white,
-                    fontSize: 38,
+                    fontSize: 37,
                     fontWeight: FontWeight.w800,
-                    height: 1.1,
-                    shadows: [
-                      Shadow(color: Color(0xFF3FE0FF), blurRadius: 24),
-                    ],
+                    letterSpacing: -.8,
+                    height: 1.05,
+                    shadows: [Shadow(color: Color(0xFF3FE0FF), blurRadius: 24)],
                   ),
                 ),
-                const SizedBox(height: 12),
+                const SizedBox(height: 3),
                 const Text(
+                  'ARCHIVE',
+                  style: TextStyle(
+                    color: Color(0xFF9BEAFF),
+                    fontSize: 17,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 6,
+                  ),
+                ),
+                const SizedBox(height: 17),
+                Text(
                   'Simpan • Unduh • Nikmati',
                   style: TextStyle(
-                    color: Colors.white70,
-                    fontSize: 16,
-                    letterSpacing: 1.2,
+                    color: Colors.white.withValues(alpha: .78),
+                    fontSize: 14,
+                    letterSpacing: 1.1,
                   ),
                 ),
-                const SizedBox(height: 40),
+                const SizedBox(height: 34),
                 Container(
-                  padding:
-                      const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF2B7BFF), Color(0xFF7B4DFF)],
+                      colors: [Color(0xFF247EFF), Color(0xFF7546E8)],
                     ),
                     borderRadius: BorderRadius.circular(30),
-                    border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.35)),
+                    border: Border.all(color: Colors.white.withValues(alpha: .35)),
                     boxShadow: [
                       BoxShadow(
-                        color: const Color(0xFF3FE0FF).withValues(alpha: 0.4),
+                        color: const Color(0xFF3FE0FF).withValues(alpha: .32),
                         blurRadius: 20,
                       ),
                     ],
                   ),
-                  child: const Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Icon(Icons.rocket_launch_rounded,
-                          color: Colors.white, size: 18),
-                      SizedBox(width: 8),
-                      Text('Versi v6.0',
-                          style: TextStyle(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w700)),
-                    ],
+                  child: const Text(
+                    'VERSION 6.0',
+                    style: TextStyle(
+                      color: Colors.white,
+                      fontSize: 11,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 2,
+                    ),
                   ),
                 ),
-                const SizedBox(height: 32),
-                const Text(
-                  'Aplikasi arsip kamera\nterlengkap dan terpercaya',
+                const SizedBox(height: 42),
+                Text(
+                  'YOUR CAMERA ARCHIVE, IN ONE PLACE',
                   textAlign: TextAlign.center,
-                  style: TextStyle(color: Colors.white70, fontSize: 14),
+                  style: TextStyle(
+                    color: Colors.white.withValues(alpha: .52),
+                    fontSize: 9,
+                    fontWeight: FontWeight.w600,
+                    letterSpacing: 1.7,
+                  ),
                 ),
               ],
             ),
