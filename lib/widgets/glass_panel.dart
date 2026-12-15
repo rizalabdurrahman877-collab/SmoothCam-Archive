@@ -1,6 +1,8 @@
-﻿import 'dart:ui';
 import 'package:flutter/material.dart';
 
+/// Lightweight Liquid Glass surface.
+/// Uses translucent gradients and a fine border instead of BackdropFilter,
+/// avoiding continuous GPU blur work on low-end Android devices.
 class GlassPanel extends StatelessWidget {
   final Widget child;
   final EdgeInsetsGeometry? padding;
@@ -15,7 +17,7 @@ class GlassPanel extends StatelessWidget {
     required this.child,
     this.padding,
     this.borderRadius = 22,
-    this.blur = 10,
+    this.blur = 0,
     this.tint,
     this.gradient,
     this.border = true,
@@ -23,27 +25,34 @@ class GlassPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ClipRRect(
-      borderRadius: BorderRadius.circular(borderRadius),
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: blur, sigmaY: blur),
-        child: Container(
-          padding: padding,
-          decoration: BoxDecoration(
-            color: gradient == null
-                ? (tint ?? Colors.white.withValues(alpha: 0.10))
-                : null,
-            gradient: gradient,
-            borderRadius: BorderRadius.circular(borderRadius),
-            border: border
-                ? Border.all(
-                    color: Colors.white.withValues(alpha: 0.22),
-                    width: 1,
-                  )
-                : null,
-          ),
-          child: child,
+    return RepaintBoundary(
+      child: Container(
+        padding: padding,
+        decoration: BoxDecoration(
+          color: tint ?? const Color(0x1FFFFFFF),
+          gradient: gradient ??
+              LinearGradient(
+                begin: Alignment.topLeft,
+                end: Alignment.bottomRight,
+                colors: [
+                  (tint ?? const Color(0x26FFFFFF)),
+                  const Color(0x0DFFFFFF),
+                  const Color(0x140B1538),
+                ],
+              ),
+          borderRadius: BorderRadius.circular(borderRadius),
+          border: border
+              ? Border.all(color: const Color(0x42FFFFFF), width: 1)
+              : null,
+          boxShadow: const [
+            BoxShadow(
+              color: Color(0x18000000),
+              blurRadius: 12,
+              offset: Offset(0, 5),
+            ),
+          ],
         ),
+        child: child,
       ),
     );
   }
