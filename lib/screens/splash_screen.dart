@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:shared_preferences/shared_preferences.dart';
 import '../widgets/app_background.dart';
 import '../widgets/smooth_logo.dart';
 
@@ -18,13 +17,6 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _go() async {
-    try {
-      final prefs = await SharedPreferences.getInstance();
-      await prefs.setBool('splash_seen', true);
-    } catch (_) {
-      // Kegagalan penyimpanan preferensi tidak boleh menahan splash.
-    }
-
     await Future.delayed(const Duration(milliseconds: 1200));
     if (!mounted) return;
     Navigator.of(context).pushReplacementNamed('/home');
