@@ -99,7 +99,7 @@ class VersionCard extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  const Text('SmoothCam Archive',
+                  Text(entry.appName.replaceAll('.apk', ''),
                       style: TextStyle(
                           color: Colors.white,
                           fontWeight: FontWeight.w700,
