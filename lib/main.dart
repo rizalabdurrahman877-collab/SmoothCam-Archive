@@ -15,7 +15,7 @@ Future<void> main() async {
   await initializeDateFormatting('id_ID', null);
   await Supabase.initialize(
     url: supabaseUrl,
-    publishableKey: supabasePublishableKey,
+    anonKey: supabasePublishableKey,
   );
   final settings = SettingsProvider();
   await settings.load();
