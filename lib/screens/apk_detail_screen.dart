@@ -1,6 +1,7 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:share_plus/share_plus.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../models/version_entry.dart';
 import '../widgets/app_background.dart';
 import '../widgets/glass_panel.dart';
@@ -47,8 +48,8 @@ class ApkDetailScreen extends StatelessWidget {
                   children: [
                     const SmoothLogo(size: 110),
                     const SizedBox(height: 16),
-                    const Text(
-                      'SmoothCam Archive',
+                    Text(
+                      entry.appName.replaceAll('.apk', ''),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       style: TextStyle(
@@ -123,17 +124,29 @@ class ApkDetailScreen extends StatelessWidget {
               ),
               const SizedBox(height: 18),
               GestureDetector(
-                onTap: () {
-                  ScaffoldMessenger.of(context).showSnackBar(
-                    SnackBar(
-                      content: Text(
-                        entry.downloadUrl == null
-                            ? 'Tautan download belum tersedia untuk versi ini.'
-                            : 'Membuka tautan: ${entry.downloadUrl}',
+                onTap: () async {
+                  final url = entry.downloadUrl;
+                  if (url == null || url.isEmpty) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Link unduhan belum tersedia.'),
+                        behavior: SnackBarBehavior.floating,
                       ),
-                      behavior: SnackBarBehavior.floating,
-                    ),
+                    );
+                    return;
+                  }
+                  final opened = await launchUrl(
+                    Uri.parse(url),
+                    mode: LaunchMode.externalApplication,
                   );
+                  if (!opened && context.mounted) {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text('Tidak dapat membuka link GitHub.'),
+                        behavior: SnackBarBehavior.floating,
+                      ),
+                    );
+                  }
                 },
                 child: Container(
                   height: 54,
