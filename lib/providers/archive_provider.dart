@@ -1,96 +1,107 @@
-﻿import 'package:flutter/foundation.dart';
-import '../data/version_repository.dart';
+import 'package:flutter/foundation.dart';
+
 import '../data/github_release_repository.dart';
+import '../data/supabase_archive_repository.dart';
 import '../models/version_entry.dart';
 import '../models/announcement.dart';
 
 class ArchiveProvider extends ChangeNotifier {
-  final VersionRepository _repo = VersionRepository();
   final GitHubReleaseRepository _githubRepo = GitHubReleaseRepository();
+  final SupabaseArchiveRepository _supabaseRepo = SupabaseArchiveRepository();
+
   List<VersionEntry> _versions = [];
   List<Announcement> _announcements = [];
   String _query = '';
   ReleaseStatus? _filterStatus;
   bool _loading = false;
+  String? _error;
 
   List<VersionEntry> get versions => _versions;
   List<Announcement> get announcements => _announcements;
   String get query => _query;
   ReleaseStatus? get filterStatus => _filterStatus;
   bool get loading => _loading;
+  String? get error => _error;
 
   VersionEntry? get latestStable {
-    final list = _versions.where((v) => v.status != ReleaseStatus.upcoming).toList();
-    if (list.isEmpty) return null;
-    list.sort((a, b) => b.releaseDate.compareTo(a.releaseDate));
-    return list.first;
+    final list = _versions
+        .where((v) => v.status != ReleaseStatus.upcoming)
+        .toList()
+      ..sort((a, b) => b.releaseDate.compareTo(a.releaseDate));
+    return list.isEmpty ? null : list.first;
   }
 
   List<VersionEntry> get otherVersions {
     final latest = latestStable;
-    final list = _versions
-        .where((v) => v.status != ReleaseStatus.upcoming && v.id != latest?.id)
-        .toList();
-    list.sort((a, b) => b.releaseDate.compareTo(a.releaseDate));
-    return list;
+    return _versions
+        .where((v) =>
+            v.status != ReleaseStatus.upcoming && v.id != latest?.id)
+        .toList()
+      ..sort((a, b) => b.releaseDate.compareTo(a.releaseDate));
   }
 
   VersionEntry? get upcoming {
-    final list = _versions.where((v) => v.status == ReleaseStatus.upcoming).toList();
-    if (list.isEmpty) return null;
-    list.sort((a, b) => a.releaseDate.compareTo(b.releaseDate));
-    return list.first;
+    final list = _versions
+        .where((v) => v.status == ReleaseStatus.upcoming)
+        .toList()
+      ..sort((a, b) => a.releaseDate.compareTo(b.releaseDate));
+    return list.isEmpty ? null : list.first;
   }
 
   Future<void> load() async {
     _loading = true;
+    _error = null;
     notifyListeners();
+
     try {
-      // GitHub Releases menjadi sumber utama seluruh APK yang bisa diunduh.
-      // Data lokal tetap digabung agar entri admin yang sudah ada tidak hilang.
-      List<VersionEntry> remoteVersions = [];
-      try {
-        remoteVersions = await _githubRepo.getAll();
-      } catch (_) {
-        // Arsip lokal tetap bisa dibuka saat GitHub sedang tidak tersedia.
-      }
-
-      final localVersions = await _repo.getAll();
-      final merged = <VersionEntry>[
-        ...remoteVersions,
-        ...localVersions.where(
-          (local) => !remoteVersions.any(
-            (remote) =>
-                local.downloadUrl != null &&
-                local.downloadUrl == remote.downloadUrl,
-          ),
-        ),
-      ];
-
-      _versions = merged.where((entry) {
-        final matchesQuery = _query.isEmpty ||
-            entry.version.toLowerCase().contains(_query.toLowerCase()) ||
-            entry.appName.toLowerCase().contains(_query.toLowerCase()) ||
-            entry.changelog.toLowerCase().contains(_query.toLowerCase());
+      // Semua APK yang ditampilkan berasal dari GitHub Releases.
+      final remoteVersions = await _githubRepo.getAll();
+      _versions = remoteVersions.where((entry) {
+        final q = _query.toLowerCase();
+        final matchesQuery = q.isEmpty ||
+            entry.version.toLowerCase().contains(q) ||
+            entry.appName.toLowerCase().contains(q) ||
+            entry.changelog.toLowerCase().contains(q);
         final matchesStatus =
             _filterStatus == null || entry.status == _filterStatus;
         return matchesQuery && matchesStatus;
       }).toList()
         ..sort((a, b) => b.releaseDate.compareTo(a.releaseDate));
 
-      _announcements = await _repo.getAnnouncements();
+      // Pengumuman dibaca langsung dari Supabase.
+      _announcements = await _supabaseRepo.getAnnouncements()
+        ..sort((a, b) => b.releaseDate.compareTo(a.releaseDate));
+    } catch (e) {
+      _error = e.toString();
+      // Jangan tampilkan data contoh/lokal jika layanan gagal.
+      _versions = [];
+      _announcements = [];
     } finally {
       _loading = false;
       notifyListeners();
     }
   }
 
-  Future<void> setQuery(String q) async { _query = q; await load(); }
-  Future<void> setFilter(ReleaseStatus? s) async { _filterStatus = s; await load(); }
-  Future<void> add(VersionEntry e) async { await _repo.insert(e); await load(); }
-  Future<void> update(VersionEntry e) async { await _repo.update(e); await load(); }
-  Future<void> remove(int id) async { await _repo.delete(id); await load(); }
-  Future<void> toggleFavorite(VersionEntry e) async { await _repo.toggleFavorite(e); await load(); }
-  Future<void> addAnnouncement(Announcement a) async { await _repo.insertAnnouncement(a); await load(); }
-  Future<void> removeAnnouncement(int id) async { await _repo.deleteAnnouncement(id); await load(); }
+  Future<void> setQuery(String q) async {
+    _query = q;
+    await load();
+  }
+
+  Future<void> setFilter(ReleaseStatus? status) async {
+    _filterStatus = status;
+    await load();
+  }
+
+  // Pengelolaan pengumuman dilakukan melalui Supabase Dashboard.
+  Future<void> addAnnouncement(Announcement announcement) async {
+    throw UnsupportedError(
+      'Tambah pengumuman melalui tabel announcements di Supabase.',
+    );
+  }
+
+  Future<void> removeAnnouncement(int id) async {
+    throw UnsupportedError(
+      'Hapus pengumuman melalui tabel announcements di Supabase.',
+    );
+  }
 }
