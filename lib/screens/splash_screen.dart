@@ -18,9 +18,14 @@ class _SplashScreenState extends State<SplashScreen> {
   }
 
   Future<void> _go() async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool('splash_seen', true);
-    await Future.delayed(const Duration(milliseconds: 2100));
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      await prefs.setBool('splash_seen', true);
+    } catch (_) {
+      // Kegagalan penyimpanan preferensi tidak boleh menahan splash.
+    }
+
+    await Future.delayed(const Duration(milliseconds: 1200));
     if (!mounted) return;
     Navigator.of(context).pushReplacementNamed('/home');
   }
