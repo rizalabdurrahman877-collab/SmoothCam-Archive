@@ -89,15 +89,15 @@ class VersionCard extends StatelessWidget {
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [Color(0xFF3A5BFF), Color(0xFF6B3BFF)],
+            colors: [Color(0x3DFFFFFF), Color(0x202B7BFF), Color(0x24120D3B)],
           ),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: Colors.white.withValues(alpha: 0.25)),
-          boxShadow: [
+          border: Border.all(color: const Color(0x55FFFFFF)),
+          boxShadow: const [
             BoxShadow(
-              color: const Color(0xFF3FE0FF).withValues(alpha: 0.25),
-              blurRadius: 20,
-              offset: const Offset(0, 8),
+              color: Color(0x18000000),
+              blurRadius: 10,
+              offset: Offset(0, 4),
             ),
           ],
         ),
