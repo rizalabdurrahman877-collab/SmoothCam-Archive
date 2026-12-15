@@ -1,10 +1,12 @@
 ﻿import 'package:flutter/foundation.dart';
 import '../data/version_repository.dart';
+import '../data/github_release_repository.dart';
 import '../models/version_entry.dart';
 import '../models/announcement.dart';
 
 class ArchiveProvider extends ChangeNotifier {
   final VersionRepository _repo = VersionRepository();
+  final GitHubReleaseRepository _githubRepo = GitHubReleaseRepository();
   List<VersionEntry> _versions = [];
   List<Announcement> _announcements = [];
   String _query = '';
@@ -44,7 +46,38 @@ class ArchiveProvider extends ChangeNotifier {
     _loading = true;
     notifyListeners();
     try {
-      _versions = await _repo.getAll(query: _query, status: _filterStatus);
+      // GitHub Releases menjadi sumber utama seluruh APK yang bisa diunduh.
+      // Data lokal tetap digabung agar entri admin yang sudah ada tidak hilang.
+      List<VersionEntry> remoteVersions = [];
+      try {
+        remoteVersions = await _githubRepo.getAll();
+      } catch (_) {
+        // Arsip lokal tetap bisa dibuka saat GitHub sedang tidak tersedia.
+      }
+
+      final localVersions = await _repo.getAll();
+      final merged = <VersionEntry>[
+        ...remoteVersions,
+        ...localVersions.where(
+          (local) => !remoteVersions.any(
+            (remote) =>
+                local.downloadUrl != null &&
+                local.downloadUrl == remote.downloadUrl,
+          ),
+        ),
+      ];
+
+      _versions = merged.where((entry) {
+        final matchesQuery = _query.isEmpty ||
+            entry.version.toLowerCase().contains(_query.toLowerCase()) ||
+            entry.appName.toLowerCase().contains(_query.toLowerCase()) ||
+            entry.changelog.toLowerCase().contains(_query.toLowerCase());
+        final matchesStatus =
+            _filterStatus == null || entry.status == _filterStatus;
+        return matchesQuery && matchesStatus;
+      }).toList()
+        ..sort((a, b) => b.releaseDate.compareTo(a.releaseDate));
+
       _announcements = await _repo.getAnnouncements();
     } finally {
       _loading = false;
