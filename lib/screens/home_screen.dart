@@ -1,5 +1,6 @@
 ﻿import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
+import 'package:url_launcher/url_launcher.dart';
 import '../models/version_entry.dart';
 import '../providers/archive_provider.dart';
 import '../widgets/app_background.dart';
@@ -59,8 +60,7 @@ class _HomeScreenState extends State<HomeScreen> {
                             VersionCard(
                               entry: archive.latestStable!,
                               onTap: () => _openDetail(archive.latestStable!),
-                              onDownload: () =>
-                                  _openDetail(archive.latestStable!),
+                              onDownload: () => _download(archive.latestStable!),
                             ),
                           if (archive.upcoming != null) ...[
                             const SizedBox(height: 12),
@@ -86,7 +86,7 @@ class _HomeScreenState extends State<HomeScreen> {
                               entry: e,
                               compact: true,
                               onTap: () => _openDetail(e),
-                              onDownload: () => _openDetail(e),
+                              onDownload: () => _download(e),
                             ),
                           ),
                         ],
@@ -107,6 +107,26 @@ class _HomeScreenState extends State<HomeScreen> {
         },
       ),
     );
+  }
+
+  Future<void> _download(VersionEntry entry) async {
+    final url = entry.downloadUrl;
+    if (url == null || url.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Link unduhan belum tersedia.')),
+      );
+      return;
+    }
+
+    final opened = await launchUrl(
+      Uri.parse(url),
+      mode: LaunchMode.externalApplication,
+    );
+    if (!opened && mounted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Tidak dapat membuka link GitHub.')),
+      );
+    }
   }
 
   void _openDetail(VersionEntry e) {
