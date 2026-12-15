@@ -57,6 +57,16 @@ class VersionCard extends StatelessWidget {
                                 color: Colors.white70, fontSize: 12)),
                       ],
                     ),
+                    const SizedBox(height: 3),
+                    Text(
+                      entry.appName,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        color: Colors.white60,
+                        fontSize: 10,
+                      ),
+                    ),
                   ],
                 ),
               ),
